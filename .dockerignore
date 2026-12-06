@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!runtime/
+!runtime/**
+runtime/local-data/
+runtime/tests/
+runtime/*.md
