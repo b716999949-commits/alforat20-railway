@@ -5,3 +5,8 @@ local-data/
 *.sqlite3-wal
 *.sqlite3-shm
 node_modules/
+
+runtime/local-data/
+**/*.sqlite3
+**/*.sqlite3-*
+**/node_modules/
