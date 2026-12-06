@@ -1,7 +1,7 @@
-FROM node:22-bookworm-slim
+FROM node:22.23.5-bookworm-slim
 WORKDIR /app
-COPY alfurat-site.tar.gz /tmp/alfurat-site.tar.gz
-RUN tar -xzf /tmp/alfurat-site.tar.gz --no-same-owner -C /app && rm /tmp/alfurat-site.tar.gz && test -f /app/public/index.html && test -f /app/server.mjs
-ENV NODE_ENV=production PORT=8080
-EXPOSE 8080
+# This is the reviewed source, not an opaque archive of an older version.
+COPY runtime/ ./
+ENV NODE_ENV=production PORT=8000
+EXPOSE 8000
 CMD ["node","server.mjs"]

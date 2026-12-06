@@ -1,5 +1,7 @@
-.git
-.env*
-local-data/
-*.sqlite3*
-node_modules/
+*
+!Dockerfile
+!runtime/
+!runtime/**
+runtime/local-data/
+runtime/tests/
+runtime/*.md
