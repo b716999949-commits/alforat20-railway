@@ -20,7 +20,9 @@ await test('isolated store regression and security',async t=>{
  await start();db=new DatabaseSync(dbPath);
  let owner,customer,second,productId;
  await t.test('health, defensive headers and sensitive source paths',async()=>{
-  const r=await req('/');assert.equal(r.status,200);assert.match(r.headers.get('content-security-policy'),/script-src 'self'/);assert.equal(r.headers.get('x-frame-options'),'DENY');assert.match(r.text,/v63-interface.css\?v=71/);
+  const r=await req('/');assert.equal(r.status,200);assert.match(r.headers.get('content-security-policy'),/script-src 'self'/);assert.equal(r.headers.get('x-frame-options'),'DENY');assert.match(r.text,/v63-interface.css\?v=80/);assert.match(r.text,/v63-interface.js\?v=80/);assert.match(r.text,/v63-store cinema-v8/);
+  const css=await req('/static/v63-interface.css?v=80');assert.equal(css.status,200);assert.match(css.text,/cinema-v8/);
+  const js=await req('/static/v63-interface.js?v=80');assert.equal(js.status,200);assert.match(js.text,/furat_cinema_motion/);assert.doesNotThrow(()=>new Function(js.text));
   for(const path of ['/server.mjs','/worker.mjs','/.git/config','/runtime/server.mjs','/alfurat-site.tar.gz','/local-data/store.sqlite3','/static/%2e%2e/server.mjs'])assert.equal((await req(path)).status,404,path);
  });
  await t.test('all sensitive APIs reject anonymous and forged identity headers',async()=>{
