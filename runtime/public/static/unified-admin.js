@@ -35,7 +35,7 @@ const check=q('#session-check'),checkMessage=q('#session-message'),retry=q('#ses
 let checking=false,roleGeneration=0;
 function pending(message='جارٍ التحقق من جلسة الإدارة…'){login.hidden=true;app.hidden=true;check.hidden=false;checkMessage.textContent=message;retry.hidden=true;}
 function failed(message){pending(message);retry.hidden=false;}
-function resetRole(){role=null;ownerReady=false;allowed=new Set();active='';buttons.clear();nav.replaceChildren();q('#unified-role').textContent='';}
+function resetRole(){role=null;ownerReady=false;allowed=new Set();active='';buttons.clear();q('#unified-role').textContent='';}
 async function recheck(){if(checking||loadingOwner)return;checking=true;if(!role)pending();try{await window.FuratPro.load();}finally{checking=false;}}
 retry.onclick=()=>recheck();
 window.addEventListener('furat:session-recheck',()=>{if(ownerReady&&!checking&&!loadingOwner)void recheck();});
