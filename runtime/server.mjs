@@ -52,12 +52,14 @@ const ASSETS={async fetch(req){
   let urlPath;try{urlPath=decodeURIComponent(new URL(req.url).pathname);}catch{return new Response('Bad request',{status:400});}
   if(urlPath.includes('\0')||urlPath.includes('\\')||urlPath.split('/').some(p=>p==='..'||p.startsWith('.'))) return new Response('Not found',{status:404});
   const adminAliases={'/pro':'/admin#ops-overview','/max':'/admin#branch-stock','/pro.html':'/admin#ops-overview','/max.html':'/admin#branch-stock','/admin.html':'/admin','/static/admin.html':'/admin'};
+  if(urlPath==='/access'&&new URL(req.url).searchParams.get('mode')==='owner')return new Response(null,{status:302,headers:{Location:'/admin','Cache-Control':'no-store'}});
   if(Object.hasOwn(adminAliases,urlPath))return new Response(null,{status:302,headers:{Location:adminAliases[urlPath],'Cache-Control':'no-store'}});
   const relative=pages[urlPath] ?? urlPath.replace(/^\/+/, '');
   const file=resolve(publicDir,relative);
   if(!file.startsWith(publicDir+sep)||!existsSync(file)||!statSync(file).isFile()||!realpathSync(file).startsWith(publicDir+sep)) return new Response('Not found',{status:404});
   const size=statSync(file).size;
   const headers=new Headers({'Content-Type':types[extname(file)]||'application/octet-stream','Content-Length':String(size),'X-Content-Type-Options':'nosniff','Cache-Control':/\.(html|js|css|webmanifest)$/.test(file)?'no-cache':'public, max-age=86400','Accept-Ranges':'bytes'});
+  if(urlPath==='/admin'||urlPath==='/access'||/^\/static\/(?:unified-admin|admin|v4-admin|v5-pro|v6-admin|access|signout)\.(?:js|css)$/.test(urlPath))headers.set('Cache-Control','no-store');
   let start=0,end=size-1,status=200;
   const range=req.headers.get('range');
   if(range && size>0){const m=range.match(/^bytes=(\d*)-(\d*)$/);if(!m||(!m[1]&&!m[2]))return new Response(null,{status:416,headers:{'Content-Range':`bytes */${size}`}});if(!m[1]){const suffix=Number(m[2]);start=Math.max(0,size-suffix);}else{start=Number(m[1]);if(m[2])end=Math.min(size-1,Number(m[2]));}if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>end||start>=size)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${size}`}});status=206;headers.set('Content-Range',`bytes ${start}-${end}/${size}`);headers.set('Content-Length',String(end-start+1));}

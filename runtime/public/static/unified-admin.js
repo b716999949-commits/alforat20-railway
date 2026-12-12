@@ -31,18 +31,31 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sidebar.classList.c
 window.addEventListener('hashchange',route);
 window.addEventListener('popstate',route);
 window.addEventListener('furat:base-nav',e=>{if(role!=='owner'||!ownerReady||!baseButtons.has(e.detail))return;active=e.detail;mark();writeHash(active);closeMenu();});
-window.addEventListener('furat:unified-error',e=>{if(!role){q('#pro-login').hidden=false;q('#login-error').hidden=false;q('#login-error').textContent='تعذر التحقق من الجلسة: '+e.detail;}});
+const check=q('#session-check'),checkMessage=q('#session-message'),retry=q('#session-retry'),ownerForm=q('#owner-login');
+let checking=false,roleGeneration=0;
+function pending(message='جارٍ التحقق من جلسة الإدارة…'){login.hidden=true;app.hidden=true;check.hidden=false;checkMessage.textContent=message;retry.hidden=true;}
+function failed(message){pending(message);retry.hidden=false;}
+function resetRole(){role=null;ownerReady=false;allowed=new Set();active='';buttons.clear();q('#unified-role').textContent='';}
+async function recheck(){if(checking||loadingOwner)return;checking=true;if(!role)pending();try{await window.FuratPro.load();}finally{checking=false;}}
+retry.onclick=()=>recheck();
+window.addEventListener('furat:session-recheck',()=>{if(ownerReady&&!checking&&!loadingOwner)void recheck();});
+window.addEventListener('furat:unified-error',e=>{if(!role||app.hidden){failed('تعذر تحميل بيانات الإدارة. أعد المحاولة دون تسجيل الدخول من جديد.');}else{notice(e.detail||'تعذر تحديث البيانات');}});
 window.addEventListener('furat:unified-role',async e=>{
- const detail=e.detail;
- if(!detail){if(role){app.hidden=true;location.reload();return;}login.hidden=false;app.hidden=true;q('#pro-login').hidden=false;return;}
- if(!['owner','seller','accountant','manager'].includes(detail.role))return;
- if(role&&role!==detail.role){app.hidden=true;location.reload();return;}
- const first=!role;role=detail.role;allowed=new Set(detail.tabs||[]);q('#unified-role').textContent=detail.label||'فريق المتجر';
- if(role==='owner'&&!ownerReady){if(loadingOwner)return;loadingOwner=true;const ok=await authenticate();loadingOwner=false;if(!ok){role=null;q('#pro-login').hidden=false;return;}ownerReady=true;}
- else if(role!=='owner'){showApp();}
- if(first){buildNav();route();}
+ const detail=e.detail;if(loadingOwner&&detail?.role==='owner')return;const seq=++roleGeneration;
+ if(!detail){if(role){pending('انتهت الجلسة، جارٍ التحقق…');location.replace('/admin');return;}resetRole();showLogin();q('#pro-login').hidden=false;return;}
+ if(!['owner','seller','accountant','manager'].includes(detail.role)){failed('تعذر تحديد صلاحية الحساب.');return;}
+ const first=!role||role!==detail.role||app.hidden;
+ if(role&&role!==detail.role){pending('تم تغيير الحساب، جارٍ إعادة فتح الإدارة…');location.replace('/admin');return;}
+ role=detail.role;allowed=new Set(detail.tabs||[]);q('#unified-role').textContent=detail.label||'فريق المتجر';
+ if(role==='owner'&&!ownerReady){if(loadingOwner)return;loadingOwner=true;pending('تم التحقق من الجلسة، جارٍ تحميل لوحة الإدارة…');try{await authenticate();if(seq!==roleGeneration)return;ownerReady=true;}catch(err){if(seq!==roleGeneration)return;resetRole();if(err.status===401){showLogin();q('#pro-login').hidden=false;q('#login-error').hidden=false;q('#login-error').textContent='انتهت الجلسة. سجّل الدخول مرة أخرى.';}else failed('تعذر تحميل بيانات الإدارة. أعد المحاولة؛ لم يتم تسجيل خروجك.');return;}finally{loadingOwner=false;}}
+ if(first||!buttons.size){buildNav();active='';route();showApp();}
  else if(active&&!isAllowed(active)){buildNav();active='';route();}
 });
+ownerForm.addEventListener('submit',async e=>{e.preventDefault();const btn=ownerForm.querySelector('button'),error=q('#login-error');btn.disabled=true;error.hidden=true;
+ try{const data=Object.fromEntries(new FormData(ownerForm));const res=await fetch('/api/auth/owner',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const out=await res.json();if(!res.ok)throw Error(out.detail||'تعذر تسجيل الدخول');ownerForm.reset();pending('تم تسجيل الدخول، جارٍ فتح لوحة الإدارة…');await recheck();}
+ catch(err){showLogin();error.hidden=false;error.textContent=err.message;}finally{btn.disabled=false;}
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)void recheck();});
 q('#logout').onclick=async()=>{try{q('#logout').disabled=true;if(role==='owner'){await window.FuratPro.logout().catch(()=>{});await signOut();}else{await window.FuratPro.logout();location.replace('/');}}catch(e){alert('تعذّر تسجيل الخروج. حاول مرة أخرى.');}finally{q('#logout').disabled=false;}};
-document.addEventListener('DOMContentLoaded',()=>{void window.FuratPro.load();},{once:true});
+document.addEventListener('DOMContentLoaded',()=>{void recheck();},{once:true});
 })();
