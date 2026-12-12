@@ -12,7 +12,7 @@ let log='',browser;
 proc.stdout.on('data',b=>log+=b);proc.stderr.on('data',b=>log+=b);
 const errors=[];
 async function ready(){for(let i=0;i<200;i++){try{if((await fetch(base+'/health')).ok)return;}catch{}await new Promise(r=>setTimeout(r,50));}throw Error(log);}
-const visible=(page,selector)=>page.locator(selector).waitFor({state:'visible',timeout:12000});
+const visible=(page,selector)=>page.locator(selector).first().waitFor({state:'visible',timeout:12000});
 const monitor=page=>page.on('pageerror',e=>errors.push(e.message));
 const click=async(page,key,section)=>{await page.locator('[data-unified-key="'+key+'"]').click();await visible(page,'#section-'+section+'.active');assert.equal(new URL(page.url()).hash,'#'+key);};
 try{
