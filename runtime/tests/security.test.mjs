@@ -39,6 +39,10 @@ await test('isolated store regression and security',async t=>{
  await t.test('catalog, pages, assets and range support',async()=>{
   const r=await req('/api/catalog');assert.equal(r.data.products.length,23);productId=r.data.products[0].id;
   for(const path of ['/account','/admin','/access','/pro','/max','/compare','/services','/policies','/api/v5/public','/api/v6/public','/product/'+productId])assert.equal((await req(path)).status,200,path);
+  const unified=await req('/admin');assert.match(unified.text,/id="unified-nav"/);assert.match(unified.text,/id="section-unified-pro"/);assert.match(unified.text,/id="section-unified-max"/);
+  for(const [url,location] of [['/pro','/admin#ops-overview'],['/max','/admin#branch-stock'],['/static/admin.html','/admin'],['/admin.html','/admin'],['/pro.html','/admin#ops-overview'],['/max.html','/admin#branch-stock']]){const r=await fetch(base+url,{redirect:'manual'});assert.equal(r.status,302,url);assert.equal(r.headers.get('location'),location,url);}
+  for(const path of ['/static/unified-admin.js','/static/admin.js','/static/v5-pro.js','/static/v6-admin.js']){const r=await req(path);assert.equal(r.status,200,path);assert.doesNotThrow(()=>new Function(r.text),path);}
+
   const range=await req('/static/assets/reels/m60-plus.mp4',{headers:{Range:'bytes=0-15'}});assert.equal(range.status,206);assert.equal(range.headers.get('content-length'),'16');
   assert.equal((await req('/static/assets/reels/m60-plus.mp4',{headers:{Range:'bytes=999999999-'}})).status,416);
  });
@@ -91,6 +95,9 @@ await test('isolated store regression and security',async t=>{
   const create=await req('/api/v5/admin/staff',{method:'POST',cookie:owner,body:{name:'اختبار',username:'seller-test',password,role:'seller'}});assert.equal(create.status,200,create.text);
   const login=await req('/api/v5/staff/login',{method:'POST',body:{username:'seller-test',password}});assert.equal(login.status,200);const cookie=login.headers.get('set-cookie').split(';')[0];
   assert.equal((await req('/api/v5/admin/overview',{cookie})).status,200);
+  assert.equal((await req('/api/v5/admin/overview',{cookie})).data.role,'seller');
+  assert.equal((await req('/api/admin/data',{cookie})).status,401);
+  assert.equal((await req('/api/v6/overview',{cookie})).status,401);
   assert.equal((await req('/api/v5/admin/payment',{method:'POST',cookie,body:{id:'x',state:'verified'}})).status,403);
   assert.equal((await req('/api/v6/overview',{cookie})).status,401);
  });

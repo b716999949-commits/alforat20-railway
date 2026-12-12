@@ -40,3 +40,19 @@ jobs:
           done
           curl --fail http://localhost:18080/health
           docker logs alfurat-test
+
+  unified-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - name: Install browser test driver (CI only)
+        run: npm install --prefix runtime --no-save --package-lock=false playwright-core@1.56.1
+      - name: Exercise unified administration on Chromium
+        shell: bash
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_BIN"
+          node runtime/tests/unified-browser.mjs

@@ -46,11 +46,13 @@ class Statement {
 const DB={prepare:sql=>new Statement(sql),batch(statements){sqlite.exec('BEGIN IMMEDIATE');try{const results=statements.map(statement=>statement.run());sqlite.exec('COMMIT');return results;}catch(e){sqlite.exec('ROLLBACK');throw e;}}};
 // Initialize once before accepting traffic. SQLite executes the original worker seed transaction.
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.mp4':'video/mp4','.webmanifest':'application/manifest+json; charset=utf-8','.ico':'image/x-icon'};
-const pages={'/':'index.html','/admin':'admin.html','/account':'account.html','/access':'access.html','/pro':'pro.html','/services':'services.html','/compare':'compare.html','/policies':'policies.html','/max':'max.html'};
+const pages={'/':'index.html','/admin':'admin.html','/account':'account.html','/access':'access.html','/services':'services.html','/compare':'compare.html','/policies':'policies.html'};
 const ASSETS={async fetch(req){
   if (!['GET','HEAD'].includes(req.method)) return new Response('Method not allowed',{status:405});
   let urlPath;try{urlPath=decodeURIComponent(new URL(req.url).pathname);}catch{return new Response('Bad request',{status:400});}
   if(urlPath.includes('\0')||urlPath.includes('\\')||urlPath.split('/').some(p=>p==='..'||p.startsWith('.'))) return new Response('Not found',{status:404});
+  const adminAliases={'/pro':'/admin#ops-overview','/max':'/admin#branch-stock','/pro.html':'/admin#ops-overview','/max.html':'/admin#branch-stock','/admin.html':'/admin','/static/admin.html':'/admin'};
+  if(Object.hasOwn(adminAliases,urlPath))return new Response(null,{status:302,headers:{Location:adminAliases[urlPath],'Cache-Control':'no-store'}});
   const relative=pages[urlPath] ?? urlPath.replace(/^\/+/, '');
   const file=resolve(publicDir,relative);
   if(!file.startsWith(publicDir+sep)||!existsSync(file)||!statSync(file).isFile()||!realpathSync(file).startsWith(publicDir+sep)) return new Response('Not found',{status:404});
