@@ -1,0 +1,43 @@
+/* One shell, one navigation; API authorization remains server-side. */
+.unified-admin{--navy:#091a31;--navy-soft:#112b47;--teal:#a6e548;--bg:#f3f6fa;--ink:#152d47;--border:#dce5ee}
+.unified-admin .sidebar{width:280px;overflow:hidden;box-shadow:0 12px 35px #07182e20}
+.unified-admin .sidebar-brand{flex:none;height:78px;padding:14px 20px}
+.unified-admin .sidebar-brand img{border-radius:13px;background:#fff}
+.unified-admin .sidebar-brand small{color:#b5ed50}
+.unified-admin .sidebar-caption{display:none}
+.unified-admin .unified-nav-search{flex:none;padding:14px 14px 8px}
+.unified-nav-search input{width:100%;padding:10px 12px;background:#18354d;color:#fff;border:1px solid #446078;border-radius:12px;min-height:44px}
+.unified-nav-search input::placeholder{color:#b8c9db}
+.unified-admin .side-nav{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 10px 12px;scrollbar-width:thin;scrollbar-color:#5b7856 transparent}
+.unified-nav-group{display:flex;flex-direction:column;gap:3px;padding:8px 0}
+.unified-nav-group h2{color:#9eb3c6;font-size:11px;letter-spacing:.1px;margin:7px 13px 3px}
+.unified-admin .side-link{width:100%;min-height:43px;gap:10px;padding:9px 12px;line-height:1.65;font-size:12px}
+.unified-admin .side-link.active,.unified-admin .side-link:hover{background:#a9ed241c;color:#d8ff9a}
+.unified-admin .side-link.active{box-shadow:inset -3px 0 #b5ed50}
+.unified-admin .sidebar-bottom{flex:none;margin:0;padding:12px}
+.unified-admin .main-area{margin-right:280px;min-width:0}
+.unified-admin .admin-header{border-bottom:1px solid #dce5ee;background:#ffffffed;backdrop-filter:blur(12px)}
+.unified-admin .admin-content{max-width:1600px;margin-inline:auto}
+.unified-admin .primary-btn{background:linear-gradient(135deg,#cbf580,#9bd739);color:#173527;box-shadow:0 4px 12px #81b33422}
+.unified-admin .secondary-btn{background:#ecf2f7;color:#23486b;border-color:#d4e2ee}
+.unified-admin .panel,.unified-admin .stat-card,.unified-module .pro-card,.unified-module .pro-kpi{border:1px solid #dce5ee;border-radius:18px;box-shadow:0 5px 20px #0b203a09}
+.unified-admin .unified-role{padding:6px 12px;border-radius:18px;background:#e6f5d3;color:#315e24;font-weight:800;font-size:11px}
+.unified-admin .unified-module{background:transparent;margin:0;min-width:0}
+.unified-admin .unified-module .pro-tabs,.unified-admin .unified-module .max-tabs,.unified-admin #pro-role,.unified-admin #pro-logout{display:none!important}
+.unified-admin .unified-module .pro-message{position:static}
+.unified-admin .unified-module .pro-kpis{margin:0 0 16px}
+.unified-admin .unified-module .pro-kpi{min-width:0;overflow-wrap:anywhere}
+.unified-admin .unified-module .pro-card h2{font-size:18px;color:#132e49}
+.unified-admin .unified-module .pro-body button,.unified-admin .unified-module button{touch-action:manipulation}
+.unified-admin .login-card{max-width:460px}
+.unified-admin .login-screen{background:radial-gradient(circle at 20% 15%,#244b60 0,transparent 45%),linear-gradient(140deg,#07142b,#0d2c43)}
+.unified-admin .login-brand h1 span,.unified-admin .login-kicker{color:#427d20}
+.unified-admin #pro-login{margin-top:18px;padding:14px;border:1px solid #dce5ee;border-radius:12px}
+.unified-admin #pro-login summary{cursor:pointer;font-weight:800;color:#23486b}
+.unified-admin #staff-login label{margin:12px 0}
+.unified-admin #staff-login button{width:100%;padding:12px;border:0;border-radius:10px;background:#132f4f;color:white;font-weight:800}
+.unified-admin :focus-visible{outline:3px solid #6b9a27!important;outline-offset:2px}
+@media(max-width:1200px) and (min-width:801px){.unified-admin .sidebar{width:245px}.unified-admin .main-area{margin-right:245px}}
+@media(max-width:800px){.unified-admin .sidebar{right:-min(310px,88vw);width:min(310px,88vw);transform:translateX(110%);right:0;transition:transform .25s ease;visibility:hidden}.unified-admin .sidebar.open{transform:none;visibility:visible}.unified-admin .main-area{margin-right:0}.unified-admin .admin-content{padding:14px}.unified-admin .unified-role{font-size:10px;padding:4px 8px}.unified-admin .header-intro h1{font-size:16px}.unified-admin .sidebar-bottom{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media print{.unified-admin .sidebar,.unified-admin .admin-header,.unified-admin .admin-toast,.unified-admin .unified-module button,.unified-admin .unified-module .pro-actions{display:none!important}.unified-admin .main-area{margin:0}.unified-admin .admin-content{padding:0}.unified-admin.max-printing>*:not(#max-print){display:none!important}.unified-admin.max-printing #max-print{display:block!important}.unified-admin .pro-table{overflow:visible}.unified-admin .pro-table table{min-width:0;table-layout:fixed;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.unified-admin *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
