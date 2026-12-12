@@ -41,13 +41,13 @@ retry.onclick=()=>recheck();
 window.addEventListener('furat:session-recheck',()=>{if(ownerReady&&!checking&&!loadingOwner)void recheck();});
 window.addEventListener('furat:unified-error',e=>{if(!role||app.hidden){failed('تعذر تحميل بيانات الإدارة. أعد المحاولة دون تسجيل الدخول من جديد.');}else{notice(e.detail||'تعذر تحديث البيانات');}});
 window.addEventListener('furat:unified-role',async e=>{
- const detail=e.detail,seq=++roleGeneration;
- if(!detail){resetRole();showLogin();q('#pro-login').hidden=false;return;}
+ const detail=e.detail;if(loadingOwner&&detail?.role==='owner')return;const seq=++roleGeneration;
+ if(!detail){if(role){pending('انتهت الجلسة، جارٍ التحقق…');location.replace('/admin');return;}resetRole();showLogin();q('#pro-login').hidden=false;return;}
  if(!['owner','seller','accountant','manager'].includes(detail.role)){failed('تعذر تحديد صلاحية الحساب.');return;}
  const first=!role||role!==detail.role||app.hidden;
- if(role&&role!==detail.role){resetRole();}
+ if(role&&role!==detail.role){pending('تم تغيير الحساب، جارٍ إعادة فتح الإدارة…');location.replace('/admin');return;}
  role=detail.role;allowed=new Set(detail.tabs||[]);q('#unified-role').textContent=detail.label||'فريق المتجر';
- if(role==='owner'&&!ownerReady){if(loadingOwner)return;loadingOwner=true;pending('تم التحقق من الجلسة، جارٍ تحميل لوحة الإدارة…');try{await authenticate();if(seq!==roleGeneration)return;ownerReady=true;}catch(err){if(seq!==roleGeneration)return;resetRole();if(err.status===401||err.status===403){showLogin();q('#pro-login').hidden=false;q('#login-error').hidden=false;q('#login-error').textContent='انتهت الجلسة. سجّل الدخول مرة أخرى.';}else failed('تعذر تحميل بيانات الإدارة. أعد المحاولة؛ لم يتم تسجيل خروجك.');return;}finally{loadingOwner=false;}}
+ if(role==='owner'&&!ownerReady){if(loadingOwner)return;loadingOwner=true;pending('تم التحقق من الجلسة، جارٍ تحميل لوحة الإدارة…');try{await authenticate();if(seq!==roleGeneration)return;ownerReady=true;}catch(err){if(seq!==roleGeneration)return;resetRole();if(err.status===401){showLogin();q('#pro-login').hidden=false;q('#login-error').hidden=false;q('#login-error').textContent='انتهت الجلسة. سجّل الدخول مرة أخرى.';}else failed('تعذر تحميل بيانات الإدارة. أعد المحاولة؛ لم يتم تسجيل خروجك.');return;}finally{loadingOwner=false;}}
  if(first||!buttons.size){buildNav();active='';route();showApp();}
  else if(active&&!isAllowed(active)){buildNav();active='';route();}
 });
