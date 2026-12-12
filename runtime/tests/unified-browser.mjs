@@ -18,8 +18,15 @@ const click=async(page,key,section)=>{await page.locator('[data-unified-key="'+k
 try{
  await ready();browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
  const ownerContext=await browser.newContext({viewport:{width:1360,height:900},reducedMotion:'reduce'});const owner=await ownerContext.newPage();monitor(owner);
- await owner.goto(base+'/admin',{waitUntil:'domcontentloaded'});await visible(owner,'#pro-login');await owner.locator('a[href="/access?mode=owner"]').click();
- await owner.locator('#access-form input[name=password]').fill(password);await owner.locator('#submit').click();await visible(owner,'#admin-app');
+ await owner.goto(base+'/access?mode=owner',{waitUntil:'domcontentloaded'});await visible(owner,'#owner-login');assert.equal(new URL(owner.url()).pathname,'/admin');
+ await owner.locator('#owner-login input[name=password]').fill(password);await owner.locator('#owner-login button').click();await visible(owner,'#admin-app');
+ assert.equal(new URL(owner.url()).pathname,'/admin');assert.equal(ownerContext.pages().length,1);
+ assert.equal(await owner.locator('#login-screen').isVisible(),false);assert.equal(await owner.locator('#session-check').isVisible(),false);
+ await owner.route('**/api/v5/admin/overview',async route=>{await new Promise(r=>setTimeout(r,700));await route.continue();});
+ await owner.reload({waitUntil:'domcontentloaded'});assert.equal(await owner.locator('#login-screen').isVisible(),false);await visible(owner,'#admin-app');await owner.unroute('**/api/v5/admin/overview');
+ await owner.route('**/api/admin/data',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'temporary error'})}));
+ await owner.reload({waitUntil:'domcontentloaded'});await visible(owner,'#session-retry');assert.equal(await owner.locator('#login-screen').isVisible(),false);
+ await owner.unroute('**/api/admin/data');await owner.locator('#session-retry').click();await visible(owner,'#admin-app');assert.equal(await owner.locator('#login-screen').isVisible(),false);
  await visible(owner,'[data-unified-key="branch-stock"]');assert.equal(await owner.locator('#unified-nav button').count(),30);assert.match(await owner.locator('#unified-role').innerText(),/مالك/);
  for(const key of ['dashboard','products','orders','customers','sales','settings','studio','loyalty','facebook','videos','import','backup','github'])await click(owner,key,key);
  for(const key of ['overview','pos','inventory','shipping','products','campaign','design','support','security']){await click(owner,'ops-'+key,'unified-pro');await visible(owner,'#pro-content .pro-card');}
